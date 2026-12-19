@@ -1,0 +1,64 @@
+[
+  {
+    "id": "normal",
+    "expected": true,
+    "trace": {
+      "orders": [
+        "A"
+      ],
+      "charges": [
+        "X"
+      ]
+    }
+  },
+  {
+    "id": "retry",
+    "expected": true,
+    "trace": {
+      "orders": [
+        "A",
+        "A"
+      ],
+      "charges": [
+        "X",
+        "X"
+      ]
+    }
+  },
+  {
+    "id": "split-order",
+    "expected": false,
+    "trace": {
+      "orders": [
+        "A",
+        "B"
+      ],
+      "charges": [
+        "X"
+      ]
+    }
+  },
+  {
+    "id": "double-charge",
+    "expected": false,
+    "trace": {
+      "orders": [
+        "A"
+      ],
+      "charges": [
+        "X",
+        "Y"
+      ]
+    }
+  },
+  {
+    "id": "unsettled",
+    "expected": false,
+    "trace": {
+      "orders": [
+        "A"
+      ],
+      "charges": []
+    }
+  }
+]
