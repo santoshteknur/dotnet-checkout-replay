@@ -1,12 +1,25 @@
-# One checkout, one order
+# Checkout retries with ASP.NET Core and Angular
 
-**What happens when a shopper clicks Pay again after a timeout?**
+Run a checkout twice and compare the order and simulated charge IDs. The [Angular 20 client](main.ts) sends a UUID and integer cents to the [.NET 10 API](Program.cs). Reusing the same key with a different amount returns HTTP 409.
 
-A .NET eShop exercise on retries, duplicate orders and payment reconciliation.
+## Run locally
 
-## Scope
+```sh
+# Terminal 1 • .NET 10 SDK
+dotnet run -- --test
+dotnet run -- --urls http://127.0.0.1:5080
 
-This is a companion lab for [dotnet/eShop](https://github.com/dotnet/eShop). The application and its history belong to the upstream contributors. The lab adds synthetic examples, a decision rule and a procedure for evaluating observations. The examples are test inputs, not measured results from a running application. The upstream project does not promise this lab's proposed behavior.
+# Terminal 2 • Node.js 22.12+ within 22.x
+npm install
+npm run build
+npm start
+```
+
+Open http://localhost:4200. Send 1250 cents, replay, then change the amount to 1500 and replay again. Start a new order to generate a fresh key.
+
+The test command checks 100 concurrent placements, key reuse and all five fixtures. A concurrent dictionary stores a lazy receipt per key. The state disappears on restart and is local to one process. A distributed deployment would need durable storage and provider-side idempotency. No payment provider is called.
+
+## Scenario
 
 ```mermaid
 flowchart TD
@@ -19,28 +32,8 @@ flowchart TD
   E -->|No| H[Reconcile]
 ```
 
-## Try the rule offline
+## Test data and credits
 
-With jq 1.6 or newer, run the following in this directory.
+The examples in [cases.json](cases.json) include both accepted and rejected outcomes. The original jq check is optional. The application runs independently.
 
-```sh
-jq -e -f check.jq cases.json
-```
-
-All 5 cases should match their expected verdicts. A mismatch exits with an error. To evaluate your own observations, copy the JSON, keep each case ID unique and set `expected` to `true` for every outcome that must satisfy the rule. Keep test data fictional.
-
-Each trace represents a completed checkout. The arrays contain observed order and charge IDs, including repeats. The rule checks cardinality only. It cannot establish that the amount or recipient was correct.
-
-## Collect observations
-
-1. Start eShop locally with its documented Aspire setup. Use only a test checkout and simulated payment.
-2. Record a normal checkout. In a separate test, repeat the same checkout after a simulated lost response. Correlate attempts using one logical checkout ID.
-3. Collect distinct persisted order IDs and successful charge IDs for each checkout after processing settles. A repeated log line is not a second charge.
-4. Compare with a control where the shopper intentionally places a second order under a new checkout ID. Evaluate each checkout separately.
-
-
-Record the upstream revision, runtime, input, observed outcome and any limitations in a separate results file. Never commit credentials, real customer records or raw private traces. If the sample lacks a required observation, record that gap instead of treating it as a pass.
-
-## Attribution
-
-The [upstream project](https://github.com/dotnet/eShop) retains its own license and notices. Follow the linked project README for setup instructions. The offline check needs no cloud services.
+The [upstream project](https://github.com/dotnet/eShop) retains its own license and notices. The implementation here is a separate demonstration using synthetic data. No production service or real transaction is involved.
