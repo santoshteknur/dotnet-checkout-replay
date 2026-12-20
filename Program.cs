@@ -11,6 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<Ledger>();
 var app = builder.Build();
 
+// A published build serves Angular from wwwroot. Local development uses ng serve.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapPost("/api/checkout", IResult (Order request, Ledger ledger) =>
 {
     if (request.Key == Guid.Empty || request.Cents is <= 0 or > 1_000_000)
